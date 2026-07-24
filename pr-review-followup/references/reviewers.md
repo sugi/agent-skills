@@ -45,7 +45,30 @@ after any wait, check the PR for reviews from bots you didn't expect.
 ### GitHub Copilot code review — `copilot-pull-request-reviewer`
 
 - **Auto-reviews on PR open**: only if the repo/org has automatic review
-  enabled; otherwise it reviews when requested.
+  enabled; otherwise it reviews when requested. The auto request is a plain
+  `review_requested` timeline event attributed to the *PR author*, fired ~1s
+  after the PR opens — actor can't distinguish auto from manual, only a
+  timestamp ≈ the PR's `createdAt` can.
+- **Check before every trigger** — requesting while a request is pending or
+  right after a finished review queues a duplicate full review even with no
+  new commits (observed 2026-07-24, booster-edge-dual-router#210):
+
+  ```bash
+  # Pending request? "Copilot" listed => already queued, do not request again
+  gh api repos/OWNER/REPO/pulls/N --jq '[.requested_reviewers[].login]'
+  # Trigger history: every review_requested event with timestamp
+  gh api repos/OWNER/REPO/issues/N/timeline --paginate \
+    --jq '.[] | select(.event == "review_requested")
+          | {reviewer: .requested_reviewer.login, at: .created_at}'
+  # Submitted reviews (compare against your baseline)
+  gh api repos/OWNER/REPO/pulls/N/reviews \
+    --jq '.[] | {user: .user.login, at: .submitted_at}'
+  ```
+
+  Copilot drops out of `requested_reviewers` once its review is submitted:
+  listed = review in flight; not listed but a
+  `copilot-pull-request-reviewer[bot]` review newer than your baseline =
+  this round is already done.
 - **Re-trigger**: re-request it as a reviewer:
 
   ```bash

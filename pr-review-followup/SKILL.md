@@ -63,6 +63,20 @@ previous PR can skip the next one without explanation. For a fresh PR, use a
 short first wait (`--timeout 300`); if bots are silent after that, trigger
 them explicitly rather than waiting longer.
 
+Before explicitly triggering any bot — fresh PR or re-review round — confirm
+the trigger is actually needed. Skip the trigger when either check hits:
+
+```bash
+# 1. Already responded since baseline? → evaluate that response instead
+gh pr view N --json reviews,comments
+# 2. Already triggered and still pending? ("Copilot" listed → queued, wait)
+gh api repos/OWNER/REPO/pulls/N --jq '[.requested_reviewers[].login]'
+```
+
+Some repos auto-request Copilot on PR open, so a fresh PR can already have a
+pending request you never made; requesting on top of it queues a duplicate
+full review (trigger-history commands in `references/reviewers.md`).
+
 Whenever the wait exits — success or timeout — compare who actually responded
 against who you expected: `gh pr view N --json reviews`. An unexpected bot may
 have reviewed (detection from history misses bots, see `references/reviewers.md`)
