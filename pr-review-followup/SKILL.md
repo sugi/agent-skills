@@ -1,15 +1,13 @@
 ---
 name: pr-review-followup
-description: >
+description: >-
   Follow up on a GitHub PR until automated reviewers are satisfied: wait for
-  review bots (Gemini Code Assist, Copilot, Codex, CodeRabbit, ...), trigger
-  re-reviews after pushing fixes, judge each bot comment's validity against the
-  actual code, fix what is right, ask the user about judgment calls, then reply
-  to and resolve every review thread. Use this whenever a PR has just been
-  created or updated in a repo that has automated reviewers, and whenever the
-  user mentions review bots, waiting for PR reviews, レビュー対応,
-  レビューコメント対応, or replying to / resolving PR review comments — even if
-  they only say "PRを作って" and the repo is known to have review bots.
+  review bots (Gemini, Copilot, Codex, CodeRabbit, ...), trigger re-reviews
+  after pushes, judge each bot comment against the code, fix valid ones, ask
+  the user on judgment calls, then reply to and resolve every thread. Use
+  whenever a PR is created or updated in a repo with review bots, or the user
+  mentions レビュー対応 / レビューコメント対応 — even a bare "PRを作って" when
+  the repo is known to have bots.
 ---
 
 # PR Review Follow-up

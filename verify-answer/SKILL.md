@@ -1,6 +1,16 @@
 ---
 name: verify-answer
-description: "出した答え・結論・判断・案を、別の独立したサブエージェントに渡して批判的に検証し、「前提・感度・弱点・代替案・一次情報との照合・外したときのリスク」の観点で結論を覆しうる指摘を炙り出した Markdown レポートを返す。独立エージェント＋一次情報照合を回す重量級の手段なので、コストに見合う場面に絞って使う。使う場面: (1) ユーザが明示的に検証を求めたとき——「検証して」「前提を洗い出して」「レッドチームして」「この結論を批判的に見て」「本当にこれでいいか確かめて」「穴を探して」など。(2) 明示依頼が無くても自動で使ってよいのは、後戻りしにくく被害の大きい領域の判断を確定・コミットする直前に限る——データ・個人情報・セキュリティ、お金・契約・法務、本番データの破壊的/不可逆な操作（削除・無停止マイグレーション等）。Claude 自身が出した重い結論にも、ユーザが持ち込んだ外部の案・設計・意思決定にも使う。使わない場面: 軽い思いつきや低リスクな相談への手早い意見出し（通常の回答で足りる。わざわざ重量級検証を回さない）、可逆なアーキテクチャ・技術・ベンダー・ライブラリ選定は決定・着手の段階でも明示的に頼まれない限り自動では回さない、単なる事実質問・how-to、理解を深めたい依頼（tutor-me）、まだ固まっていない計画を対話で練りたいとき（grill-me）、その日の作業の振り返り（pdca-review）、コードのバグ取りや差分レビュー（通常のレビューや verify の領分）。価値の核は、答えを出した本人には見えない盲点を独立した視点で一発で潰すこと。"
+description: >-
+  Red-team a finished answer, conclusion, or design — Claude's own or one the
+  user brings in — by handing it to an independent subagent that probes
+  assumptions, sensitivity, weaknesses, alternatives, and primary sources;
+  returns a Markdown report of findings that could overturn it. Heavyweight,
+  so use when the user explicitly asks (「検証して」「前提を洗い出して」「穴を探して」
+  "red-team this"), or unprompted only right before committing a high-stakes,
+  hard-to-reverse decision (data/PII/security, money/contracts/legal,
+  destructive or irreversible production operations). Not for quick low-risk
+  opinions, reversible tech/vendor choices, factual questions, or the
+  territory of tutor-me / grill-me / pdca-review / ordinary code review.
 ---
 
 # 答えの独立検証（レッドチーム・レビュー）

@@ -1,6 +1,13 @@
 ---
 name: pdca-review
-description: 今日（や直近）の自分の作業・タスク・判断・目標を批判的に振り返り、判断の甘さ・確認不足・未検証の前提を事実に紐づけて炙り出し、次の1アクションを「最小の手間で試せる検証」の形にまとめた Markdown レビューを返す。ユーザが今日やったことを評価・棚卸し・点検・振り返りたい、頭を整理したい、「今日のレビューして」「振り返りたい」「Check/Act したい」「次の一手を出して」と望んでいたら、雑談で流さずこれを使う。寝る前・定例前・日報や日記を書く前の自己整理、「一日やったのに進んだ気がしない、明日どうするか決めたい」、疲れた一日の作業の振り返り、毎晩の習慣にしたい、英語の "reflect on what I got done today, and the smallest thing to test next" も含む。漠然と『うまくいった』で終わらせず、甘い判断と確かめていない前提を具体的に指摘するところに価値がある。使わない：PDCA という言葉の概念説明、チームの運用フロー・テンプレ設計、論文や他人の文章の要約、提出用レポートの整形、コードのデバッグ、長期のキャリア相談。確定した一つの案・設計・結論を独立検証したいなら verify-answer、対話で計画を詰めたいなら grill-me。
+description: >-
+  Critical daily review of the user's recent work: surfaces lax judgments and
+  unverified assumptions tied to concrete facts, returns a Markdown review
+  ending in one minimal next-step verification. Use whenever the user wants to
+  reflect on or evaluate what they did today (「振り返りたい」「今日のレビューして」,
+  before bed / standup / diary, "reflect on what I got done today") — don't
+  let it pass as chat. Not for explaining PDCA, team process design, or code
+  debugging. Settled conclusion → verify-answer; unfinished plan → grill-me.
 ---
 
 # PDCA レビュー（批判的デイリー・レビュー）

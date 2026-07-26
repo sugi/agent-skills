@@ -1,6 +1,14 @@
 ---
 name: tutor-me
-description: ユーザがまだ理解できていないトピック・コード・設計判断を、本人が自分の言葉で「判断基準と採用理由」を説明できる状態になるまで、診断的な質問と説明を繰り返して導く。「よくわからない/腹落ちしてない」「ちゃんと理解したい」「わかるまで付き合って」「自分で説明できるようになりたい」「なぜこれを選ぶのか/何を基準に選ぶのか分からない」など、ユーザが本物の理解を求めているシグナルがあるときに使う。単に答えや要約を返すだけの浅い説明依頼、曖昧な作業依頼、既にあるプラン/結論の検証では使わない——それぞれ通常の回答・grill-me・verify-answer の領分。既存プランの穴を突く grill-me とは逆向きで、こちらは理解が未完成な側のギャップを埋める。
+description: >-
+  Coach the user to genuine understanding of a topic, code, or design decision
+  via diagnostic questions and explanations, until they can state in their own
+  words what it is, why it's right, and the selection criteria. Use on
+  real-understanding signals: 「腹落ちしてない」「ちゃんと理解したい」
+  「わかるまで付き合って」, "why this choice / what are the criteria". Not for
+  plain explanations or summaries, vague work requests, or validating an
+  existing plan (grill-me / verify-answer) — this fills the gap on the
+  not-yet-understood side.
 ---
 
 前提: ユーザはこのテーマをまだ十分に理解していない。「わかった」という自己申告ではなく、本人が自分の言葉で説明できて初めて理解とみなす。
