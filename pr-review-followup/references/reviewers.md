@@ -9,9 +9,20 @@ GraphQL / `gh pr view` JSON. The scripts in this skill normalize by stripping
 From the current PR (works once at least one bot has responded):
 
 ```bash
-gh pr view N --json reviews,comments,reviewRequests \
-  --jq '{reviewed: ([.reviews[].author.login, .comments[].author.login] | unique),
-         requested: [.reviewRequests[].login? // .reviewRequests[].name?]}'
+gh pr view N --json reviews,comments \
+  --jq '[.reviews[].author.login, .comments[].author.login] | unique'
+```
+
+Pending review requests need GraphQL: `gh pr view --json reviewRequests` and
+the REST `requested_reviewers` endpoint list users and teams only, so a pending
+Copilot request never shows up there (verified 2026-11-05).
+
+```bash
+gh api graphql -f query='query { repository(owner:"OWNER", name:"REPO") {
+  pullRequest(number:N) { reviewRequests(first:20) { nodes { requestedReviewer {
+    __typename ... on Bot { login } ... on User { login } ... on Team { slug } } } } } } }' \
+  --jq '[.data.repository.pullRequest.reviewRequests.nodes[].requestedReviewer
+         | "\(.__typename):\(.login // .slug)"]'
 ```
 
 If the PR is fresh (no reviews yet), look at recent merged PRs:
@@ -29,6 +40,8 @@ History-based detection has a blind spot: bots that found nothing on past PRs
 may have left no review at all (Codex just reacts with 👍 when clean), so they
 never appear in history. Treat the detected set as a floor, not the full list —
 after any wait, check the PR for reviews from bots you didn't expect.
+Copilot is the worst case (see its section): request it on every fresh PR
+instead of waiting to see it in history.
 
 ## Bot table
 
@@ -44,44 +57,40 @@ after any wait, check the PR for reviews from bots you didn't expect.
 
 ### GitHub Copilot code review — `copilot-pull-request-reviewer`
 
-- **Auto-reviews on PR open**: only if the repo/org has automatic review
-  enabled; otherwise it reviews when requested. The auto request is a plain
-  `review_requested` timeline event attributed to the *PR author*, fired ~1s
-  after the PR opens — actor can't distinguish auto from manual, only a
-  timestamp ≈ the PR's `createdAt` can.
-- **Check before every trigger** — requesting while a request is pending or
-  right after a finished review queues a duplicate full review even with no
-  new commits (observed 2026-07-24, booster-edge-dual-router#210):
-
-  ```bash
-  # Pending request? "Copilot" listed => already queued, do not request again
-  gh api repos/OWNER/REPO/pulls/N --jq '[.requested_reviewers[].login]'
-  # Trigger history: every review_requested event with timestamp
-  gh api repos/OWNER/REPO/issues/N/timeline --paginate \
-    --jq '.[] | select(.event == "review_requested")
-          | {reviewer: .requested_reviewer.login, at: .created_at}'
-  # Submitted reviews (compare against your baseline)
-  gh api repos/OWNER/REPO/pulls/N/reviews \
-    --jq '.[] | {user: .user.login, at: .submitted_at}'
-  ```
-
-  Copilot drops out of `requested_reviewers` once its review is submitted:
-  listed = review in flight; not listed but a
-  `copilot-pull-request-reviewer[bot]` review newer than your baseline =
-  this round is already done.
-- **Re-trigger**: re-request it as a reviewer:
+- **Auto-reviews on PR open**: unreliable. In one repo (2026-11-05) it
+  reviewed one PR on its own, skipped another opened two minutes earlier, and
+  no earlier merged PR showed a Copilot review at all. History-based detection
+  therefore misses it: request it explicitly on every fresh PR (SKILL.md
+  Step 0) unless it has already reviewed.
+- **Request / re-trigger**: request it as a reviewer:
 
   ```bash
   gh api -X POST repos/OWNER/REPO/pulls/N/requested_reviewers \
     -f 'reviewers[]=copilot-pull-request-reviewer[bot]'
   ```
 
-  Verified working (2026-07-23): the response lists `"Copilot"` in
-  `requested_reviewers` and the review lands in ~2 minutes. If the call is
-  rejected, ask the user to click "re-request review" on Copilot in the PR's
-  Reviewers box (UI-only fallback).
+  Verified working (2026-07-23, 2026-11-05): the review lands in ~2 minutes.
+  The POST response is not a reliable confirmation: `requested_reviewers`
+  listed `"Copilot"` in 2026-07, but in 2026-11 it listed only the pending
+  human reviewers although the request worked (HTTP 201). While the request is
+  pending, the GraphQL query in "Detecting which bots a repo uses" shows
+  `Bot:copilot-pull-request-reviewer`; after the review lands it disappears.
+  Confirm from that query or from the issue timeline:
+
+  ```bash
+  gh api repos/OWNER/REPO/issues/N/timeline \
+    --jq '[.[] | select(.event=="review_requested")
+           | {at: .created_at, reviewer: (.requested_reviewer.login // "")}] | last'
+  ```
+
+  A `review_requested` event with `reviewer: "Copilot"` means the request went
+  through. If the POST is rejected or no such event appears, ask the user to
+  click "re-request review" on Copilot in the PR's Reviewers box (UI-only
+  fallback).
 - **Response shape**: a COMMENTED review; sometimes zero inline comments
-  ("Copilot reviewed N files") — that counts as a clean round. Often includes
+  ("Copilot reviewed N files", or an overview body starting with
+  `<!-- ccr-overview-v2 -->` that says "No open issues") — that counts as a
+  clean round. Often includes
   "low confidence" suggestions; treat those with extra skepticism.
 
 ### OpenAI Codex — `chatgpt-codex-connector`

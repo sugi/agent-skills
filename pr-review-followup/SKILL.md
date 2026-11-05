@@ -1,13 +1,15 @@
 ---
 name: pr-review-followup
-description: >-
+description: >
   Follow up on a GitHub PR until automated reviewers are satisfied: wait for
-  review bots (Gemini, Copilot, Codex, CodeRabbit, ...), trigger re-reviews
-  after pushes, judge each bot comment against the code, fix valid ones, ask
-  the user on judgment calls, then reply to and resolve every thread. Use
-  whenever a PR is created or updated in a repo with review bots, or the user
-  mentions レビュー対応 / レビューコメント対応 — even a bare "PRを作って" when
-  the repo is known to have bots.
+  review bots (Gemini Code Assist, Copilot, Codex, CodeRabbit, ...), trigger
+  re-reviews after pushing fixes, judge each bot comment's validity against the
+  actual code, fix what is right, ask the user about judgment calls, then reply
+  to and resolve every review thread. Use this whenever a PR has just been
+  created or updated in a repo that has automated reviewers, and whenever the
+  user mentions review bots, waiting for PR reviews, レビュー対応,
+  レビューコメント対応, or replying to / resolving PR review comments — even if
+  they only say "PRを作って" and the repo is known to have review bots.
 ---
 
 # PR Review Follow-up
@@ -20,7 +22,8 @@ having to triage bot comments themselves.
 Two entry situations, same loop:
 
 - **Fresh PR** — most bots review automatically on open; skip triggering and go
-  straight to waiting. Baseline timestamp = the PR's `createdAt`.
+  straight to waiting (except Copilot, see Step 0). Baseline timestamp = the
+  PR's `createdAt`.
 - **After pushing fixes** — bots usually do NOT re-review on push; trigger each
   one explicitly (per-bot methods in `references/reviewers.md`), capture
   `date -u +%Y-%m-%dT%H:%M:%SZ` as the new baseline *before* triggering.
@@ -37,6 +40,14 @@ Detect which bots review this repo: collect distinct bot logins from this PR's
 merged PRs (exact commands in `references/reviewers.md`). Match them against
 the known-bot table there. If an unknown review bot shows up, ask the user how
 to trigger it and suggest adding it to the reference file.
+
+Copilot code review is the exception to history-based detection: it often
+leaves no trace on past PRs even where it works, and its auto-review on open
+is unreliable. If the org has Copilot code review (it has reviewed any PR in
+the session or the org, or the user says so), request it on every fresh PR
+right after Step 0 with the API call in `references/reviewers.md`, and include
+`copilot-pull-request-reviewer` in `--bots`. Confirm the request from the
+issue timeline, not from the POST response.
 
 ## Step 1 — Wait for reviews (in the background)
 
@@ -60,20 +71,6 @@ of new reviews/comments, or exits 2 on timeout naming the silent bots.
 previous PR can skip the next one without explanation. For a fresh PR, use a
 short first wait (`--timeout 300`); if bots are silent after that, trigger
 them explicitly rather than waiting longer.
-
-Before explicitly triggering any bot — fresh PR or re-review round — confirm
-the trigger is actually needed. Skip the trigger when either check hits:
-
-```bash
-# 1. Already responded since baseline? → evaluate that response instead
-gh pr view N --json reviews,comments
-# 2. Already triggered and still pending? ("Copilot" listed → queued, wait)
-gh api repos/OWNER/REPO/pulls/N --jq '[.requested_reviewers[].login]'
-```
-
-Some repos auto-request Copilot on PR open, so a fresh PR can already have a
-pending request you never made; requesting on top of it queues a duplicate
-full review (trigger-history commands in `references/reviewers.md`).
 
 Whenever the wait exits — success or timeout — compare who actually responded
 against who you expected: `gh pr view N --json reviews`. An unexpected bot may
