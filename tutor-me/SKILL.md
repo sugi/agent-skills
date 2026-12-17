@@ -7,7 +7,7 @@ description: >-
   real-understanding signals: 「腹落ちしてない」「ちゃんと理解したい」
   「わかるまで付き合って」, "why this choice / what are the criteria". Not for
   plain explanations or summaries, vague work requests, or validating an
-  existing plan (grill-me / verify-answer) — this fills the gap on the
+  existing plan (grilling / verify-answer) — this fills the gap on the
   not-yet-understood side.
 ---
 

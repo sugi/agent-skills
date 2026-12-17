@@ -7,7 +7,7 @@ description: >-
   reflect on or evaluate what they did today (「振り返りたい」「今日のレビューして」,
   before bed / standup / diary, "reflect on what I got done today") — don't
   let it pass as chat. Not for explaining PDCA, team process design, or code
-  debugging. Settled conclusion → verify-answer; unfinished plan → grill-me.
+  debugging. Settled conclusion → verify-answer; unfinished plan → grilling.
 ---
 
 # PDCA レビュー（批判的デイリー・レビュー）

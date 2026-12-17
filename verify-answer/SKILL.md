@@ -10,7 +10,7 @@ description: >-
   hard-to-reverse decision (data/PII/security, money/contracts/legal,
   destructive or irreversible production operations). Not for quick low-risk
   opinions, reversible tech/vendor choices, factual questions, or the
-  territory of tutor-me / grill-me / pdca-review / ordinary code review.
+  territory of tutor-me / grilling / pdca-review / ordinary code review.
 ---
 
 # 答えの独立検証（レッドチーム・レビュー）
