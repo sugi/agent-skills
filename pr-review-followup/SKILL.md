@@ -108,6 +108,14 @@ cover the concern. Sort each comment into one of:
 - **Judgment call** — style tradeoffs, behavior changes, anything where
   reasonable people disagree or scope is unclear → ask the user.
 
+Before acting on the sort, run the question-gate skill at its review
+checkpoint. Give it the comments and your provisional category for each, not
+your reasoning. It checks the sort against the user's own questions: is the
+concern reachable in practice, does a compatibility request protect users who
+do not exist yet, do the tests use real inputs. Move comments between
+categories based on what it returns. Skip it only when every comment is
+trivially valid or invalid (typos, formatting), and say so in the final report.
+
 Batch the judgment calls into a single AskUserQuestion (chunk if more than 4)
 instead of interrupting once per comment. Present each with the bot's claim,
 your assessment, and a recommendation.
